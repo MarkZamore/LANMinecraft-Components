@@ -1,35 +1,35 @@
 {
   "schemaVersion": 1,
   "componentApiVersion": 1,
-  "revision": "components-2",
-  "sourceCommit": "31ee8622a17c098ca19a1c285ff910af3a89cf4b",
+  "revision": "components-3",
+  "sourceCommit": "2e49538f081a3fcfa7de25fccd413eb295796b67",
   "minimumLauncherRelease": 1,
   "artifacts": [
     {
       "id": "identity-adapter",
       "fileName": "portable-identity-adapter.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-2/portable-identity-adapter.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-3/portable-identity-adapter.jar",
       "sizeBytes": 320092,
       "sha256": "4d78108284c966c6a457e7428966e8ae5ec5fd409cb8d5b60e66bf9f2e389c9c"
     },
     {
       "id": "notice-overlay",
       "fileName": "launcher-notice-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-2/launcher-notice-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-3/launcher-notice-agent.jar",
       "sizeBytes": 223978,
       "sha256": "97c7baa39184e6905d3ff76778a9e28af87dacd68c759018e5270490bd076d03"
     },
     {
       "id": "native-interop",
       "fileName": "launcher-native-interop-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-2/launcher-native-interop-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-3/launcher-native-interop-agent.jar",
       "sizeBytes": 2992,
       "sha256": "7f91fdd7cbf3475d59c41b2234f27baf92830ed0230af5dd4e5e160cc61083cd"
     },
     {
       "id": "legacy-forge-installer",
       "fileName": "LegacyForgeClientInstaller.class",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-2/LegacyForgeClientInstaller.class",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-3/LegacyForgeClientInstaller.class",
       "sizeBytes": 4360,
       "sha256": "bff19c22985b4a4bee4e40333b8d61506fb30e74e912a234b2c404a09a9c7f62"
     }
@@ -40,33 +40,33 @@
       "componentIds": [
         "identity-adapter"
       ],
-      "minimumJavaMajorVersion": 17,
-      "minimumMinecraftVersion": "1.7"
+      "minimumMinecraftVersion": "1.7",
+      "minimumJavaMajorVersion": 17
     },
     {
       "runtimeKind": "java",
-      "minimumJavaMajorVersion": 8,
       "componentIds": [
         "notice-overlay"
-      ]
+      ],
+      "minimumJavaMajorVersion": 8
     },
     {
       "runtimeKind": "java",
-      "minimumJavaMajorVersion": 8,
-      "exclusiveMaximumMinecraftVersion": "1.13",
       "componentIds": [
         "native-interop"
-      ]
+      ],
+      "exclusiveMaximumMinecraftVersion": "1.13",
+      "minimumJavaMajorVersion": 8
     },
     {
       "runtimeKind": "java",
       "loaders": [
         "forge"
       ],
-      "exclusiveMaximumMinecraftVersion": "1.7.0",
       "componentIds": [
         "legacy-forge-installer"
-      ]
+      ],
+      "exclusiveMaximumMinecraftVersion": "1.7.0"
     }
   ],
   "javaCatalog": {
@@ -734,28 +734,50 @@
         "authorSha256": "33421acbea4d904ac3cefa62ac1d4bd5f62f9e9169b81a4d16a052d2330bc6fc",
         "authorSizeBytes": 3817117,
         "authorVersion": "0.3.4",
-        "deliveryTag": "native-lan-ui-v2",
+        "deliveryTag": "forge-modern-guest-v2",
         "derivation": {
           "addedEntries": [
             "META-INF/NOTICE-LANMinecraft-native-ui.txt"
           ],
           "allOtherEntriesByteIdentical": true,
+          "baseline": {
+            "deliveryTag": "forge-modern-guest-v1",
+            "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/forge-modern-guest-v1/e4steam-forge-mc1.18.2-1.20.2-v0.3.4-lanmc-native-ui.2.jar",
+            "fileName": "e4steam-forge-mc1.18.2-1.20.2-v0.3.4-lanmc-native-ui.2.jar",
+            "sha256": "0d907d5b24c6b28b1872926849c5cb363f79aac9071e485caa02b35e5ffd5e55",
+            "sizeBytes": 3801710,
+            "sourceCommit": "44e0bcfdbc351b46ad11e80f4afd8e0125dae508"
+          },
           "changedEntries": [
             "e4steam.mixins.json",
+            "link/e4steam/Mirror.class",
             "link/e4steam/lan/LanServerSettingsApplier.class",
             "link/e4steam/mixin/IntegratedServerLanMixin.class",
-            "link/e4steam/mixin/PauseScreenMixin.class"
+            "link/e4steam/mixin/PauseScreenMixin.class",
+            "link/e4steam/steam/SteamGuestJoinState.class",
+            "link/e4steam/steam/SteamLobbyManager.class",
+            "link/e4steam/steam/SteamRuntime.class"
           ],
+          "sourceBuildReceipt": {
+            "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/forge-modern-guest-v2/build-receipt.json",
+            "fileName": "build-receipt.json",
+            "sha256": "de7c04cd2a476b5bd7939acbae47f57ae101742b1cbb8b0f63d407e9ff7462df",
+            "sizeBytes": 3857
+          },
           "sourceBuiltClassSha256": {
+            "link/e4steam/Mirror.class": "079d726686f5c9b02d601a4743d286ed2deeff930e4516cc03b7dc319cc426bc",
             "link/e4steam/lan/LanServerSettingsApplier.class": "023c51b7b4bd7b70b1126d68aaaf87e7967d22e6183dc90679c4c9d30c0fc882",
             "link/e4steam/mixin/IntegratedServerLanMixin.class": "96bda0f1548691346d60f0a0b616f78741771d96e3892a39c4c72a4483743086",
-            "link/e4steam/mixin/PauseScreenMixin.class": "8ddb76b46524295ba079c323575ade36cd866e7c81ccfbe3cfc142a5caf6df99"
+            "link/e4steam/mixin/PauseScreenMixin.class": "8ddb76b46524295ba079c323575ade36cd866e7c81ccfbe3cfc142a5caf6df99",
+            "link/e4steam/steam/SteamGuestJoinState.class": "c136700b3878013ac207aa06b26bd49998eabe72a6389a85badc7f61c53e8f9a",
+            "link/e4steam/steam/SteamLobbyManager.class": "a5f7bc1d2d31f9f7dc4d6f964dd1a39d314abec05cf6ea681b14df0058599eab",
+            "link/e4steam/steam/SteamRuntime.class": "796d5694c356d3a6e87576f7f6f5e6770bd93b2630b24559a3230d16b1620e15"
           },
-          "sourceCommit": "bdcea00e30ca519fa8190c0c5c04785d42b31dbc",
+          "sourceCommit": "1302c30df5db8aba9a6f9f944a5e23118ae03c21",
           "type": "source-built-native-ui-and-lan-online-mode",
           "unchangedOriginalEntries": 1018
         },
-        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-v2/e4steam-forge-mc1.18.2-1.20.2-v0.3.4-lanmc-native-ui.2.jar",
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/forge-modern-guest-v2/e4steam-forge-mc1.18.2-1.20.2-v0.3.4-lanmc-native-ui.2.jar",
         "exclusiveMaximumMinecraftVersion": [
           1,
           20,
@@ -772,8 +794,8 @@
           2
         ],
         "profile": "native-lan-ui-v3",
-        "sha256": "3f397fc193f14d3c543b5ef9b4613bc149a21ca8e14bd93c39de3d1bc6f9553c",
-        "sizeBytes": 3801632,
+        "sha256": "6739b9feec81bc49e77bcb3e7e5ed58edec37ef50c64c5a3d88d432ee29bf179",
+        "sizeBytes": 3801830,
         "upstreamDownloadUrl": "https://github.com/Kamilhik/e4steam/releases/download/v0.3.4/e4steam-forge-mc1.18.2-1.20.2-v0.3.4.jar",
         "upstreamReleaseUrl": "https://github.com/Kamilhik/e4steam/releases/tag/v0.3.4",
         "version": "0.3.4"
