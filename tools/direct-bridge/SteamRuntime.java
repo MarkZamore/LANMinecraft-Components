@@ -78,11 +78,14 @@ public final class SteamRuntime implements SteamBridgeRuntime {
         }
         try (End host = new End(true, 12); End guest = new End(false, 13)) {
             open(host, guest);
+            TrafficChecks.begin();
             guest.send(host, new byte[]{2, 11, 24});
             host.send(guest, new byte[]{0, 120});
             check(host.runtime.packets.get() == 1 && guest.runtime.packets.get() == 1,
                     "ordinary Steam changed");
+            TrafficChecks.check(false);
             if (!enabled) {
+                TrafficChecks.finish();
                 System.out.println("PASS original Steam bridge, no direct networking");
                 return;
             }
@@ -131,11 +134,13 @@ public final class SteamRuntime implements SteamBridgeRuntime {
                     guest.send(host, new byte[]{0, 42, 43}); // Steam connection remains independent
                     check(directGuest.runtime.packets.get() == 1 && directHost.runtime.packets.get() == 1,
                             "game bytes unexpectedly forwarded via Steam");
+                    TrafficChecks.check(true);
                     directHost.bridge.acceptSteamData(new byte[]{1});
                     check(directHost.bridge.isClosed(), "unexpected late Steam DATA accepted");
                 }
             }
         }
+        TrafficChecks.finish();
         System.out.println("PASS concurrent Steam + authenticated direct TCP, cleanup and reconnect");
     }
 }

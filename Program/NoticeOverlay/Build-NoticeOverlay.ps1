@@ -57,6 +57,12 @@ $directFiles = @(
     (Join-Path $directSource 'LegacyDirectTransformer.java')
     (Join-Path $common 'PortableDirectBridgeHooks.java')
     (Join-Path $common 'PortableDirectBridgeTransformer.java')
+    (Join-Path $common 'PortableTrafficTransformer.java')
+    (Join-Path $common 'PortableTrafficHooks.java')
+    (Join-Path $common 'PortableTickTransformer.java')
+    (Join-Path $common 'PortableTickHooks.java')
+    (Join-Path $common 'PortableTicketTransformer.java')
+    (Join-Path $common 'PortableTicketHooks.java')
 )
 $directManifest = Join-Path $directSource 'MANIFEST.MF'
 

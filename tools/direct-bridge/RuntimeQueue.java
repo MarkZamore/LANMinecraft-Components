@@ -43,6 +43,13 @@ public final class RuntimeQueue {
         if (SteamRuntime.class.getResource("SteamRuntime.class").getProtocol().equals("file"))
             throw new AssertionError("test carrier shadowed real runtime");
         SteamRuntime host = setup(), guest = setup();
+        if (Boolean.getBoolean("lanminecraft.telemetry")) {
+            Method status = SteamRuntime.class.getMethod("lmStatus", long.class);
+            if (status.invoke(host, 23L) != null) throw new AssertionError("invented native status");
+            Method tick = SteamRuntime.class.getDeclaredMethod("cleanupGracefulBridgeClosures", long.class);
+            tick.setAccessible(true);
+            tick.invoke(host, System.currentTimeMillis());
+        }
         InetAddress ip = InetAddress.getByName("127.0.0.1");
         try (ServerSocket listener = new ServerSocket(0, 1, ip);
              Socket local = new Socket(ip, listener.getLocalPort());

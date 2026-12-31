@@ -9,6 +9,8 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$Java = "java",
     [switch]$Legacy,
+    [switch]$Telemetry,
+    [string]$NoticeAgent,
     [string]$ManagedCache
 )
 $ErrorActionPreference = 'Stop'
@@ -19,6 +21,17 @@ $catalog = Get-Content -Raw -LiteralPath "$PSScriptRoot/../../data/steam-compone
 $launcherPath = (Get-Item -LiteralPath $Launcher).FullName
 $log4jPath = (Get-Item -LiteralPath $Log4jApi).FullName
 $adapterPath = (Get-Item -LiteralPath $Adapter).FullName
+if ($NoticeAgent) {
+    $notice = (Get-Item -LiteralPath $NoticeAgent).FullName
+    $dir = Join-Path $root ("notice-" + [Guid]::NewGuid().ToString("N"))
+    [void][IO.Directory]::CreateDirectory($dir)
+    & javac --release 8 -Xlint:-options -proc:none -d $dir "$PSScriptRoot/NoticeTrafficChecks.java"
+    if ($LASTEXITCODE) {throw 'Could not compile the notice worker check'}
+    & $Java '-Xverify:all' "-Djava.io.tmpdir=$dir" "-javaagent:$notice" "-javaagent:$adapterPath" `
+        "-Dlanminecraft.notice.directory=$dir" '-Dminecraft.portable.identity.enabled=true' `
+        '-Dlanminecraft.telemetry=true' -cp $dir NoticeTrafficChecks
+    if ($LASTEXITCODE) { throw 'Notice worker demand test failed' }
+}
 $compiled = $false
 $builds = if ($Legacy) {$catalog.java8Builds} else {$catalog.builds}
 if (!$builds) {throw 'No pinned Steam builds'}
@@ -39,13 +52,13 @@ foreach ($build in $builds) {
     }
     Write-Host $build.fileName
     if (!$compiled) {
-        & javac --release 8 -Xlint:-options -proc:none -cp $file -d "$root/mock" "$PSScriptRoot/SteamRuntime.java"
+        & javac --release 8 -Xlint:-options -proc:none -cp $file -d "$root/mock" "$PSScriptRoot/SteamRuntime.java" "$PSScriptRoot/TrafficChecks.java"
         if ($LASTEXITCODE) { throw 'Could not compile the Steam dispatch fixture' }
         & javac --release 8 -Xlint:-options -proc:none -cp $file -d "$root/queue" "$PSScriptRoot/RuntimeQueue.java"
         if ($LASTEXITCODE) { throw 'Could not compile the Steam dispatch fixture' }
         $compiled = $true
     }
-    $options = @('-Xverify:all', "-Djava.io.tmpdir=$root", "-javaagent:$adapterPath",
+    $options = @("-Dlanminecraft.telemetry=$Telemetry", '-Xverify:all', "-Djava.io.tmpdir=$root", "-javaagent:$adapterPath",
         '-Dminecraft.portable.identity.enabled=true', '-cp')
     $mock = "$root/mock;$file;$log4jPath"
     $real = "$root/queue;$file;$log4jPath"

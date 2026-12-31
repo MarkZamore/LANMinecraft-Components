@@ -41,12 +41,18 @@ public final class SteamLobbyManager {
 
 interface SteamBridgeRuntime { boolean sendData(SteamConnectionBridge bridge, byte[] data); }
 class SteamConnectionBridge {
+    boolean closed;
     private SteamBridgeRuntime runtime;
     private long remoteSteamId;
     private Socket socket;
     private boolean hostSide;
-    void start() {}
-    void acceptSteamData(byte[] data) {}
-    void close(boolean notifyPeer) {}
-    boolean isClosed() { return false; }
+    SteamConnectionBridge(SteamBridgeRuntime runtime, boolean host) {
+        this.runtime = runtime;
+        this.hostSide = host;
+        this.remoteSteamId = host ? 12 : 11;
+    }
+    void start() { throw new AssertionError("Direct did not negotiate"); }
+    void acceptSteamData(byte[] data) { throw new AssertionError("Ticket reached game"); }
+    void close(boolean notifyPeer) { closed = true; }
+    boolean isClosed() { return closed; }
 }

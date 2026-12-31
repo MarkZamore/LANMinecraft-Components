@@ -12,7 +12,9 @@ public final class LegacyDirectAgent {
     private static JarFile bootstrap;
 
     public static void premain(String options, Instrumentation instrumentation) throws Exception {
-        if (System.getProperty("lanminecraft.route", "").trim().isEmpty()) return;
+        boolean direct = !System.getProperty("lanminecraft.route", "").trim().isEmpty();
+        boolean telemetry = Boolean.getBoolean("lanminecraft.telemetry");
+        if (!direct && !telemetry) return;
         Path hooks = Files.createTempFile("portable-direct-hooks", ".jar");
         hooks.toFile().deleteOnExit();
         try (InputStream input = LegacyDirectAgent.class.getResourceAsStream("/portable-direct-hooks.jar")) {
@@ -20,7 +22,15 @@ public final class LegacyDirectAgent {
         }
         bootstrap = new JarFile(hooks.toFile());
         instrumentation.appendToBootstrapClassLoaderSearch(bootstrap);
-        instrumentation.addTransformer(new PortableDirectBridgeTransformer(), false);
-        instrumentation.addTransformer(new LegacyDirectTransformer(), false);
+        if (direct) {
+            instrumentation.addTransformer(new PortableDirectBridgeTransformer(), false);
+            instrumentation.addTransformer(new LegacyDirectTransformer(), false);
+            if (Boolean.getBoolean("lanminecraft.tickets"))
+                instrumentation.addTransformer(new PortableTicketTransformer(), false);
+        }
+        if (telemetry) {
+            instrumentation.addTransformer(new PortableTrafficTransformer(), false);
+            instrumentation.addTransformer(new PortableTickTransformer(), false);
+        }
     }
 }

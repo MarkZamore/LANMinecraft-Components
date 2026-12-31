@@ -29,8 +29,12 @@ public final class PortableDirectBridgeHooks {
 
     private static final String REQUEST = "\0LANMinecraft/direct/1";
     private static final String PACK = System.getProperty("lanminecraft.packHash", "");
+    private static final boolean TICKETS = Boolean.getBoolean("lanminecraft.tickets");
     private static final byte[] REQUEST_BYTES = ascii(PACK.isEmpty() ? REQUEST : REQUEST + " " + PACK);
-    private static final byte[] OFFER = ascii("\0LANMinecraft/offer/1 ");
+    private static final byte[] REQUEST_TICKET = ascii("\0LANMinecraft/direct/2 " + PACK + " ");
+    private static final byte[] HOST_TICKET = ascii("\0LANMinecraft/proof/2 ");
+    private static final byte[] APPROVED = ascii("\0LANMinecraft/approved/2");
+    private static final byte[] OFFER = ascii(TICKETS ? "\0LANMinecraft/offer/2 " : "\0LANMinecraft/offer/1 ");
     private static final int MAX_LINE = 4096;
     private static final Map<Bridge, Session> sessions = new HashMap<>();
     private static final Map<Long, Session> inbound = new HashMap<>();
@@ -84,7 +88,7 @@ public final class PortableDirectBridgeHooks {
         synchronized (sessions) {
             // Some versions call start at both OPEN and OPEN_ACK.
             if (bridge.lmClosed() || sessions.containsKey(bridge)) return;
-            session = new Session(bridge, socket, peer, host);
+            session = new Session(bridge, socket, peer, host, runtime);
             if (host && inbound.putIfAbsent(peer, session) != null) session = null;
             if (session != null) sessions.put(bridge, session);
         }
@@ -115,22 +119,25 @@ public final class PortableDirectBridgeHooks {
         session.stop();
     }
 
-    private enum Step { WAIT, STEAM, CONNECTING, DIRECT, CLOSED }
+    private enum Step { WAIT, ISSUING, PROOF, VALIDATING, APPROVAL, OFFER, STEAM, CONNECTING, DIRECT, CLOSED }
 
     private static final class Session {
         private final Bridge bridge;
         private final Socket socket;
         private final long peer;
         private final boolean host;
+        private final Object runtime;
+        private PortableTicketHooks auth;
         private volatile Step step = Step.WAIT;
         private volatile Process process;
         private ScheduledFuture<?> timeout;
 
-        Session(Bridge bridge, Socket socket, long peer, boolean host) {
+        Session(Bridge bridge, Socket socket, long peer, boolean host, Object runtime) {
             this.bridge = bridge;
             this.socket = socket;
             this.peer = peer;
             this.host = host;
+            this.runtime = runtime;
         }
 
         synchronized void start() {
@@ -145,11 +152,50 @@ public final class PortableDirectBridgeHooks {
                 return;
             }
             timeout = timers.schedule(this::expire, 30, TimeUnit.SECONDS);
-            if (!host && !bridge.lmSend(REQUEST_BYTES.clone())) bridge.lmAbort();
+            if (!host && TICKETS) {
+                auth = new PortableTicketHooks(runtime, peer, bridge::lmAbort);
+                issue();
+            } else if (!host && !bridge.lmSend(REQUEST_BYTES.clone())) bridge.lmAbort();
+        }
+
+        private void issue() {
+            step = Step.ISSUING;
+            auth.issue(this::sendTicket);
+        }
+
+        private synchronized void sendTicket(byte[] ticket) {
+            if (step != Step.ISSUING || bridge.lmClosed()) return;
+            byte[] prefix = host ? HOST_TICKET : REQUEST_TICKET;
+            byte[] message = Arrays.copyOf(prefix, prefix.length + ticket.length);
+            System.arraycopy(ticket, 0, message, prefix.length, ticket.length);
+            step = host ? Step.APPROVAL : Step.PROOF;
+            if (!bridge.lmSend(message)) bridge.lmAbort();
+        }
+
+        private synchronized void validated() {
+            if (step != Step.VALIDATING || bridge.lmClosed()) return;
+            if (host) issue();
+            else {
+                step = Step.OFFER;
+                if (!bridge.lmSend(APPROVED.clone())) bridge.lmAbort();
+            }
+        }
+
+        private boolean verify(byte[] message, byte[] prefix) {
+            int size = message.length - prefix.length;
+            if (size < 1 || size > PortableTicketHooks.MAX || !Arrays.equals(prefix, Arrays.copyOf(message, prefix.length))) {
+                System.err.println("[LANMinecraft] Direct connection refused: missing ticket, version or pack mismatch.");
+                bridge.lmAbort();
+                return true;
+            }
+            step = Step.VALIDATING;
+            if (host) auth = new PortableTicketHooks(runtime, peer, bridge::lmAbort);
+            auth.verify(Arrays.copyOfRange(message, prefix.length, message.length), this::validated);
+            return true;
         }
 
         private synchronized void expire() {
-            if (step == Step.WAIT || step == Step.CONNECTING) {
+            if (step != Step.STEAM && step != Step.DIRECT && step != Step.CLOSED) {
                 System.err.println("[LANMinecraft] Direct connection negotiation timed out.");
                 bridge.lmAbort();
             }
@@ -163,7 +209,7 @@ public final class PortableDirectBridgeHooks {
 
         synchronized boolean accept(byte[] packet) {
             if (step == Step.STEAM) return false;
-            if (step != Step.WAIT || packet == null || packet.length == 0) {
+            if (packet == null || packet.length == 0) {
                 bridge.lmAbort();
                 return true;
             }
@@ -171,18 +217,22 @@ public final class PortableDirectBridgeHooks {
             if (host) {
                 // Vanilla's first packet has non-zero length. A leading zero is
                 // reserved for negotiation, never forward unknown versions to MC.
-                if (packet[0] != 0 && Boolean.parseBoolean(
+                if (step == Step.WAIT && packet[0] != 0 && Boolean.parseBoolean(
                         System.getProperty("lanminecraft.allowSteam", "true"))) {
                     steam();
                     return false;
                 }
-                if (!Arrays.equals(packet, REQUEST_BYTES)) {
+                if (TICKETS && step == Step.WAIT) return verify(packet, REQUEST_TICKET);
+                if (TICKETS ? step != Step.APPROVAL || !Arrays.equals(packet, APPROVED)
+                            : step != Step.WAIT || !Arrays.equals(packet, REQUEST_BYTES)) {
                     System.err.println("[LANMinecraft] Direct connection refused: pack hash or protocol mismatch.");
                     bridge.lmAbort();
                     return true;
                 }
             } else {
-                if (packet.length <= OFFER.length || packet.length > OFFER.length + MAX_LINE ||
+                if (TICKETS && step == Step.PROOF) return verify(packet, HOST_TICKET);
+                if (step != (TICKETS ? Step.OFFER : Step.WAIT) ||
+                        packet.length <= OFFER.length || packet.length > OFFER.length + MAX_LINE ||
                         !Arrays.equals(OFFER, Arrays.copyOf(packet, OFFER.length))) {
                     bridge.lmAbort();
                     return true;
@@ -207,8 +257,16 @@ public final class PortableDirectBridgeHooks {
                 Path exe = Paths.get(System.getProperty("lanminecraft.exe", ""));
                 if (!exe.isAbsolute() || !token(bind) || hello.length() > MAX_LINE) throw new IOException();
                 if (bridge.lmClosed()) return;
-                Process child = new ProcessBuilder(exe.toString(), host ? "--lan-host" : "--lan-guest")
-                        .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+                ProcessBuilder builder = new ProcessBuilder(exe.toString(), host ? "--lan-host" : "--lan-guest")
+                        .redirectError(ProcessBuilder.Redirect.INHERIT);
+                builder.environment().remove("LM_NETWORK_DIR");
+                builder.environment().remove("LM_NETWORK_ID");
+                String directory = System.getProperty("lanminecraft.notice.directory", "");
+                if (Boolean.getBoolean("lanminecraft.telemetry") && !directory.isEmpty()) {
+                    builder.environment().put("LM_NETWORK_DIR", directory);
+                    builder.environment().put("LM_NETWORK_ID", Long.toUnsignedString(peer));
+                }
+                Process child = builder.start();
                 process = child;
                 if (bridge.lmClosed()) {
                     child.destroyForcibly();
@@ -229,14 +287,15 @@ public final class PortableDirectBridgeHooks {
                     if (step != Step.CONNECTING || bridge.lmClosed()) return;
                     if (timeout != null) timeout.cancel(false);
                     step = Step.DIRECT;
+                    PortableTrafficHooks.direct(bridge);
                 }
                 System.out.println("[LANMinecraft] Authenticated direct game connection established.");
                 daemon("direct-out", () -> {
-                    try { pump(socket.getInputStream(), out); }
+                    try { pump(socket.getInputStream(), out, bridge, true); }
                     catch (IOException ignored) { }
                     finally { bridge.lmAbort(); }
                 });
-                pump(in, socket.getOutputStream());
+                pump(in, socket.getOutputStream(), bridge, false);
             } catch (IOException | RuntimeException failure) {
                 if (!bridge.lmClosed()) {
                     System.err.println("[LANMinecraft] Direct connection ended at " + step + ".");
@@ -249,6 +308,7 @@ public final class PortableDirectBridgeHooks {
         synchronized void stop() {
             if (timeout != null) timeout.cancel(false);
             step = Step.CLOSED;
+            if (auth != null) auth.close();
             Process child = process;
             if (child != null && child.isAlive()) daemon("direct-stop", child::destroyForcibly);
         }
@@ -282,11 +342,12 @@ public final class PortableDirectBridgeHooks {
         }
     }
 
-    private static void pump(InputStream from, OutputStream to) throws IOException {
+    private static void pump(InputStream from, OutputStream to, Bridge bridge, boolean outgoing) throws IOException {
         byte[] buffer = new byte[32768];
         for (int n; (n = from.read(buffer)) != -1;) {
             to.write(buffer, 0, n);
             to.flush();
+            PortableTrafficHooks.bytes(bridge, n, outgoing);
         }
     }
 }

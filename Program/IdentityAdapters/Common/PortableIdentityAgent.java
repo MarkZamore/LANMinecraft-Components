@@ -60,6 +60,12 @@ public final class PortableIdentityAgent {
         if (!System.getProperty("lanminecraft.route", "").isBlank()) {
             instrumentation.addTransformer(new PortableDirectListenerTransformer(), false);
             instrumentation.addTransformer(new PortableDirectBridgeTransformer(), false);
+            if (Boolean.getBoolean("lanminecraft.tickets"))
+                instrumentation.addTransformer(new PortableTicketTransformer(), false);
+        }
+        if (Boolean.getBoolean("lanminecraft.telemetry")) {
+            instrumentation.addTransformer(new PortableTrafficTransformer(), false);
+            instrumentation.addTransformer(new PortableTickTransformer(), false);
         }
         instrumentation.addTransformer(new PortableSteamLanEntryTransformer(), false);
         instrumentation.addTransformer(new PortablePerPlayerChunksTransformer(), false);

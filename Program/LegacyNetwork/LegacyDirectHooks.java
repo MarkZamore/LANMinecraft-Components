@@ -8,6 +8,7 @@ import java.lang.reflect.Method;
 public final class LegacyDirectHooks {
     private static final String DISPLAY = "lanminecraft_display";
     private static final String ROUTE = "lanminecraft_route";
+    private static final String VERSION = Boolean.getBoolean("lanminecraft.tickets") ? "2" : "1";
 
     public static String label() {
         return System.getProperty("lanminecraft.route", "").replaceAll("[\\p{Cc}\\p{Cf}§]", "").trim();
@@ -18,7 +19,7 @@ public final class LegacyDirectHooks {
         try {
             if (!PortableDirectBridgeHooks.active(api.getClass().getClassLoader())) return "0";
             Method set = api.getClass().getMethod("setLobbyData", lobby.getClass(), String.class, String.class);
-            if (!Boolean.TRUE.equals(set.invoke(api, lobby, ROUTE, "1"))) return "0";
+            if (!Boolean.TRUE.equals(set.invoke(api, lobby, ROUTE, VERSION))) return "0";
             return Boolean.parseBoolean(System.getProperty("lanminecraft.allowSteam", "true")) ? "1" : "2";
         } catch (ReflectiveOperationException failure) {
             return "0";
@@ -33,7 +34,7 @@ public final class LegacyDirectHooks {
     private static boolean supports(Object api, Object lobby) {
         try {
             Method get = api.getClass().getMethod("getLobbyData", lobby.getClass(), String.class);
-            return "1".equals(get.invoke(api, lobby, ROUTE));
+            return VERSION.equals(get.invoke(api, lobby, ROUTE));
         } catch (ReflectiveOperationException failure) {
             return false;
         }

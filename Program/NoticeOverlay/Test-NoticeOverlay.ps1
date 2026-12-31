@@ -87,6 +87,10 @@ $probes = @(Get-ChildItem -LiteralPath (Join-Path $programRoot 'LegacyNetwork\te
 if ($LASTEXITCODE) { throw 'Legacy network contract fixture did not compile.' }
 & $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all "-javaagent:$directPath" "-Dlanminecraft.route=Radmin VPN" -cp $scratch link.e4steam.steam.SteamLobbyManager
 if ($LASTEXITCODE) { throw 'Legacy network discovery contract failed.' }
+& $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all "-javaagent:$directPath" '-Dlanminecraft.route=Test' '-Dlanminecraft.tickets=true' -cp $scratch link.e4steam.steam.SteamRuntime
+if ($LASTEXITCODE) { throw 'Steam ticket contract failed.' }
+& $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all "-javaagent:$directPath" '-Dlanminecraft.telemetry=true' -cp $scratch net.minecraft.server.MinecraftServer
+if ($LASTEXITCODE) { throw 'Tick telemetry contract failed.' }
 $libRoot = Join-Path $programRoot 'IdentityAdapters\Common\lib'
 $classPath = @($JarPath, $hooksPath,
     (Join-Path $libRoot 'asm-9.8.jar'),

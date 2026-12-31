@@ -15,6 +15,7 @@ public final class PortableSteamDiscoveryHooks {
     private static final String WORLD_KEY = "lanminecraft_world";
     private static final String DISPLAY_KEY = "lanminecraft_display";
     private static final String ROUTE_KEY = "lanminecraft_route";
+    private static final String ROUTE_VERSION = Boolean.getBoolean("lanminecraft.tickets") ? "2" : "1";
     private static final String BRIDGE = "minecraft.portable.identity.PortableDirectBridgeHooks";
 
     // Only the capability bit goes into lobby metadata. Neither the local
@@ -164,7 +165,7 @@ public final class PortableSteamDiscoveryHooks {
                     Object matchmaking = field(social, "matchmaking");
                     return Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, PLAYER_KEY, description[0])) &&
                         Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, WORLD_KEY, description[1])) &&
-                        (!direct || Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, ROUTE_KEY, "1"))) &&
+                        (!direct || Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, ROUTE_KEY, ROUTE_VERSION))) &&
                         // A legacy browser requires display=1, so it cannot
                         // accidentally list a host that disabled Steam traffic.
                         Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, DISPLAY_KEY, steam ? "1" : "2"));
@@ -234,7 +235,7 @@ public final class PortableSteamDiscoveryHooks {
                             Object matchmaking = field(social, "matchmaking");
                             Object owner = invoke(matchmaking, "getLobbyOwner", lobby);
                             if (owner == null || nativeId(owner) != world.friend ||
-                                !"1".equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY)) ||
+                                !ROUTE_VERSION.equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY)) ||
                                 !directRoute(poll.loader).equals(world.route)) return null;
                             invokeStatic(Class.forName(BRIDGE), "guest", world.friend, true);
                         }
@@ -349,7 +350,7 @@ public final class PortableSteamDiscoveryHooks {
                 if (owner == null || nativeId(owner) != friendId) continue;
                 Object display = invoke(matchmaking, "getLobbyData", lobby, DISPLAY_KEY);
                 if (!"1".equals(display) && !(!route.isEmpty() && "2".equals(display))) continue;
-                if (!route.isEmpty() && !"1".equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY))) continue;
+                if (!route.isEmpty() && !ROUTE_VERSION.equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY))) continue;
                 String player = (String) invoke(matchmaking, "getLobbyData", lobby, PLAYER_KEY);
                 String worldName = (String) invoke(matchmaking, "getLobbyData", lobby, WORLD_KEY);
                 if (player == null || player.isBlank() || worldName == null || worldName.isBlank()) continue;

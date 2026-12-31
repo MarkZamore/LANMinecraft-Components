@@ -86,6 +86,9 @@ public final class PortableNoticeHooks {
         long previousStamp = Long.MIN_VALUE;
         long previousLength = -1;
         long lastHeartbeat = 0;
+        boolean traffic = Boolean.getBoolean("lanminecraft.telemetry");
+        long nextSample = 0;
+        java.lang.reflect.Method sample = null;
         try {
             if (Files.isRegularFile(theme)) style = readProperties(theme);
             fonts = PortableNoticeFonts.load(directory, style);
@@ -106,6 +109,20 @@ public final class PortableNoticeHooks {
                     }
                 }
                 long now = System.currentTimeMillis();
+                if (traffic && now >= nextSample) {
+                    nextSample = now + 1000;
+                    try {
+                        // Notice and identity hooks are packaged independently.
+                        // Resolve the optional bridge only on first demand.
+                        if (sample == null && Files.isRegularFile(directory.resolve("network.request"))) {
+                            sample = Class.forName("minecraft.portable.identity.PortableTrafficHooks", true, null)
+                                    .getMethod("sample", Path.class);
+                        }
+                        if (sample != null) sample.invoke(null, directory);
+                    } catch (ReflectiveOperationException | LinkageError ignored) {
+                        // A missing optional adapter must not block notifications.
+                    }
+                }
                 if (now - lastHeartbeat >= 500) {
                     Properties health = new Properties();
                     health.setProperty("timestampUnixMs", Long.toString(lastFrame));
