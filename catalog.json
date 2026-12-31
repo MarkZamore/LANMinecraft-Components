@@ -1,71 +1,71 @@
 {
   "schemaVersion": 1,
   "componentApiVersion": 1,
-  "revision": "components-4",
-  "sourceCommit": "9b3d0bd5d7f7f81dee28861755e7a8df56171a4d",
+  "revision": "components-5",
+  "sourceCommit": "fca6159025c6f2c77131f5b01c400d369609d74c",
   "minimumLauncherRelease": 1,
   "artifacts": [
     {
       "id": "identity-adapter",
       "fileName": "portable-identity-adapter.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-4/portable-identity-adapter.jar",
-      "sizeBytes": 335430,
-      "sha256": "3b344ae658d042a2108eafcb37f03df50a35cde534a49b14db55d73ca8414db8"
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/portable-identity-adapter.jar",
+      "sizeBytes": 353555,
+      "sha256": "a3e75cab28bb5cfd9eec29580dcbeb6e9086732fca4d2a148f55da8eb4abe052"
     },
     {
       "id": "notice-overlay",
       "fileName": "launcher-notice-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-4/launcher-notice-agent.jar",
-      "sizeBytes": 413162,
-      "sha256": "9dc4fded32e69957ac800404f96e04380ad6131e6afb0f55c8f22d973ffe64ff"
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/launcher-notice-agent.jar",
+      "sizeBytes": 431211,
+      "sha256": "22ab361d7a2b1cc9e5c65703a8a653b4c76346c20447b553f72868ffcf8c8ac5"
     },
     {
       "id": "native-interop",
       "fileName": "launcher-native-interop-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-4/launcher-native-interop-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/launcher-native-interop-agent.jar",
       "sizeBytes": 2992,
       "sha256": "7f91fdd7cbf3475d59c41b2234f27baf92830ed0230af5dd4e5e160cc61083cd"
     },
     {
       "id": "legacy-forge-installer",
       "fileName": "LegacyForgeClientInstaller.class",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-4/LegacyForgeClientInstaller.class",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/LegacyForgeClientInstaller.class",
       "sizeBytes": 4360,
       "sha256": "bff19c22985b4a4bee4e40333b8d61506fb30e74e912a234b2c404a09a9c7f62"
     }
   ],
   "componentRules": [
     {
+      "runtimeKind": "java",
       "minimumMinecraftVersion": "1.7",
+      "minimumJavaMajorVersion": 17,
       "componentIds": [
         "identity-adapter"
-      ],
-      "runtimeKind": "java",
-      "minimumJavaMajorVersion": 17
+      ]
     },
     {
+      "runtimeKind": "java",
+      "minimumJavaMajorVersion": 8,
       "componentIds": [
         "notice-overlay"
-      ],
-      "runtimeKind": "java",
-      "minimumJavaMajorVersion": 8
+      ]
     },
     {
-      "exclusiveMaximumMinecraftVersion": "1.13",
+      "runtimeKind": "java",
       "componentIds": [
         "native-interop"
       ],
-      "runtimeKind": "java",
-      "minimumJavaMajorVersion": 8
+      "minimumJavaMajorVersion": 8,
+      "exclusiveMaximumMinecraftVersion": "1.13"
     },
     {
-      "exclusiveMaximumMinecraftVersion": "1.7.0",
-      "componentIds": [
-        "legacy-forge-installer"
-      ],
       "runtimeKind": "java",
       "loaders": [
         "forge"
+      ],
+      "exclusiveMaximumMinecraftVersion": "1.7.0",
+      "componentIds": [
+        "legacy-forge-installer"
       ]
     }
   ],
