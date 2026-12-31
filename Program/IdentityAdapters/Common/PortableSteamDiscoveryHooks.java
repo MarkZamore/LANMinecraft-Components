@@ -14,6 +14,18 @@ public final class PortableSteamDiscoveryHooks {
     private static final String PLAYER_KEY = "lanminecraft_player";
     private static final String WORLD_KEY = "lanminecraft_world";
     private static final String DISPLAY_KEY = "lanminecraft_display";
+    private static final String ROUTE_KEY = "lanminecraft_route";
+    private static final String BRIDGE = "minecraft.portable.identity.PortableDirectBridgeHooks";
+
+    // Only the capability bit goes into lobby metadata. Neither the local
+    // interface name nor an address or credential may be advertised here.
+    private static String directRoute(ClassLoader loader) throws ReflectiveOperationException {
+        String route = System.getProperty("lanminecraft.route", "");
+        if (route.isBlank()) return "";
+        if (!Boolean.TRUE.equals(invokeStatic(Class.forName(BRIDGE), "active", loader)))
+            throw new IllegalStateException("Direct transport is unavailable");
+        return cleanName(route);
+    }
 
     private PortableSteamDiscoveryHooks() { }
 
@@ -78,7 +90,8 @@ public final class PortableSteamDiscoveryHooks {
 
     /** Only the display call site changes; joining still receives the real synthetic address. */
     public static String displayAddress(String original, Object lanServer) {
-        return DISPLAY_ENTRIES.containsKey(lanServer) ? "Steam" : original;
+        World world = DISPLAY_ENTRIES.get(lanServer);
+        return world == null ? original : world.route.isEmpty() ? "Steam" : world.route;
     }
 
     /** Preserve the native return value even if the optional announcement cannot start. */
@@ -123,6 +136,8 @@ public final class PortableSteamDiscoveryHooks {
             });
             String[] description = capture.get(8, TimeUnit.SECONDS);
             if (description == null) return;
+            boolean direct = !directRoute(loader).isEmpty();
+            boolean steam = !direct || Boolean.parseBoolean(System.getProperty("lanminecraft.allowSteam", "true"));
             invoke(runtime, "awaitReady");
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90);
             while (System.nanoTime() < deadline) {
@@ -149,7 +164,10 @@ public final class PortableSteamDiscoveryHooks {
                     Object matchmaking = field(social, "matchmaking");
                     return Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, PLAYER_KEY, description[0])) &&
                         Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, WORLD_KEY, description[1])) &&
-                        Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, DISPLAY_KEY, "1"));
+                        (!direct || Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, ROUTE_KEY, "1"))) &&
+                        // A legacy browser requires display=1, so it cannot
+                        // accidentally list a host that disabled Steam traffic.
+                        Boolean.TRUE.equals(invoke(matchmaking, "setLobbyData", lobby, DISPLAY_KEY, steam ? "1" : "2"));
                 }).get(8, TimeUnit.SECONDS))) return;
                 Thread.sleep(500);
             }
@@ -210,6 +228,16 @@ public final class PortableSteamDiscoveryHooks {
                         Class<?> idType = poll.load("com.codedisaster.steamworks.SteamID");
                         Object lobby = invokeStatic(idType, "createFromNativeHandle", world.lobby);
                         Object friend = invokeStatic(idType, "createFromNativeHandle", world.friend);
+                        if (!world.route.isEmpty()) {
+                            // Recheck live metadata on the Steam thread. A stale
+                            // row must never silently select a Steam session.
+                            Object matchmaking = field(social, "matchmaking");
+                            Object owner = invoke(matchmaking, "getLobbyOwner", lobby);
+                            if (owner == null || nativeId(owner) != world.friend ||
+                                !"1".equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY)) ||
+                                !directRoute(poll.loader).equals(world.route)) return null;
+                            invokeStatic(Class.forName(BRIDGE), "guest", world.friend, true);
+                        }
                         invoke(social, "requestJoin", lobby, friend, false);
                     }
                     return null;
@@ -222,7 +250,7 @@ public final class PortableSteamDiscoveryHooks {
         }
     }
 
-    private record World(long lobby, long friend, String player, String world) {
+    private record World(long lobby, long friend, String player, String world, String route) {
         String address() { return PREFIX + Long.toUnsignedString(lobby) + ".invalid"; }
     }
 
@@ -231,6 +259,7 @@ public final class PortableSteamDiscoveryHooks {
         final ClassLoader loader;
         final Object runtime;
         final Executor client;
+        final String route;
         final Thread thread;
         volatile boolean active = true;
         volatile Map<String, World> worlds = Map.of();
@@ -240,6 +269,7 @@ public final class PortableSteamDiscoveryHooks {
             loader = screen.getClass().getClassLoader();
             runtime = invokeStatic(load("link.e4steam.steam.SteamRuntime"), "get");
             requireTransport(runtime);
+            route = directRoute(loader);
             Object minecraft = invokeStatic(loadAliases("minecraftClasses"), aliases("minecraftGetInstanceMethods"));
             client = (Executor) minecraft;
             thread = new Thread(this, "portable-steam-world-discovery");
@@ -317,11 +347,13 @@ public final class PortableSteamDiscoveryHooks {
                 Object owner = invoke(matchmaking, "getLobbyOwner", lobby);
                 long friendId = nativeId(friend);
                 if (owner == null || nativeId(owner) != friendId) continue;
-                if (!"1".equals(invoke(matchmaking, "getLobbyData", lobby, DISPLAY_KEY))) continue;
+                Object display = invoke(matchmaking, "getLobbyData", lobby, DISPLAY_KEY);
+                if (!"1".equals(display) && !(!route.isEmpty() && "2".equals(display))) continue;
+                if (!route.isEmpty() && !"1".equals(invoke(matchmaking, "getLobbyData", lobby, ROUTE_KEY))) continue;
                 String player = (String) invoke(matchmaking, "getLobbyData", lobby, PLAYER_KEY);
                 String worldName = (String) invoke(matchmaking, "getLobbyData", lobby, WORLD_KEY);
                 if (player == null || player.isBlank() || worldName == null || worldName.isBlank()) continue;
-                World world = new World(lobbyId, friendId, cleanName(player), cleanName(worldName));
+                World world = new World(lobbyId, friendId, cleanName(player), cleanName(worldName), route);
                 found.put(world.address(), world);
             }
             return Collections.unmodifiableMap(found);

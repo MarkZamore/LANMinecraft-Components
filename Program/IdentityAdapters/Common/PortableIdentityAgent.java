@@ -57,6 +57,10 @@ public final class PortableIdentityAgent {
         if (Boolean.getBoolean("minecraft.portable.identity.lanPreserveWorldSettingsEnabled"))
             instrumentation.addTransformer(new PortableLanWorldPolicyTransformer(), false);
         instrumentation.addTransformer(new PortableSteamDiscoveryTransformer(), false);
+        if (!System.getProperty("lanminecraft.route", "").isBlank()) {
+            instrumentation.addTransformer(new PortableDirectListenerTransformer(), false);
+            instrumentation.addTransformer(new PortableDirectBridgeTransformer(), false);
+        }
         instrumentation.addTransformer(new PortableSteamLanEntryTransformer(), false);
         instrumentation.addTransformer(new PortablePerPlayerChunksTransformer(), false);
         instrumentation.addTransformer(new PortableGuestMovementTransformer(), false);

@@ -49,10 +49,20 @@ foreach ($required in @($manifest, $license, $relocatorSource)) {
 $javaFiles = @(Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'src') -Recurse -File -Filter '*.java' |
     Sort-Object FullName | ForEach-Object FullName)
 if ($javaFiles.Count -eq 0) { throw 'Notice overlay Java sources were not found.' }
+$directSource = Join-Path $programRoot 'LegacyNetwork'
+$common = Join-Path $programRoot 'IdentityAdapters\Common'
+$directFiles = @(
+    (Join-Path $directSource 'LegacyDirectAgent.java')
+    (Join-Path $directSource 'LegacyDirectHooks.java')
+    (Join-Path $directSource 'LegacyDirectTransformer.java')
+    (Join-Path $common 'PortableDirectBridgeHooks.java')
+    (Join-Path $common 'PortableDirectBridgeTransformer.java')
+)
+$directManifest = Join-Path $directSource 'MANIFEST.MF'
 
 # A real unchanged build leaves the existing JAR untouched. In particular,
 # rebuilding the WPF project must not invalidate every installed agent cache.
-$inputs = @($PSCommandPath, $manifest, $license, $relocatorSource) + $asmJars + $javaFiles
+$inputs = @($PSCommandPath, $manifest, $license, $relocatorSource, $directManifest) + $asmJars + $javaFiles + $directFiles
 $inputDescription = ($inputs | ForEach-Object { $_.Substring($programRoot.Length) + ':' + (Get-Sha256 $_) }) -join "`n"
 $inputHashAlgorithm = [System.Security.Cryptography.SHA256]::Create()
 try {
@@ -130,6 +140,28 @@ try {
     New-Item -ItemType Directory -Path $buildTools -Force | Out-Null
     & $javac "-J-Djava.io.tmpdir=$toolTemporary" "-J-Duser.home=$toolProfile" --release 17 -encoding UTF-8 -d $buildTools $relocatorSource
     if ($LASTEXITCODE -ne 0) { throw "Notice ASM relocator compilation failed with exit code $LASTEXITCODE." }
+    # Legacy Fabric 1.6.4 has no authlib. The Java 8 Forge profiles cannot use
+    # the Java 17 identity agent either. Deliver their opt-in standalone agent
+    # inside a pinned artifact present on all three profiles. It is never
+    # installed on the notice agent's classpath or shared bootstrap path.
+    $directClasses = Join-Path $stageRoot 'direct'
+    $directHooks = Join-Path $stageRoot 'direct-hooks'
+    $directAsm = Join-Path $stageRoot 'direct-asm'
+    $identity = 'minecraft\portable\identity'
+    $target = Join-Path $directHooks $identity
+    New-Item -ItemType Directory -Path $directClasses, $target -Force | Out-Null
+    Copy-Item -LiteralPath $asm -Destination $directAsm -Recurse
+    & $javac "-J-Djava.io.tmpdir=$toolTemporary" "-J-Duser.home=$toolProfile" --release 8 -Xlint:-options -encoding UTF-8 -cp ($asmJars -join [System.IO.Path]::PathSeparator) -d $directClasses @directFiles
+    if ($LASTEXITCODE -ne 0) { throw 'Legacy network agent compilation failed.' }
+    & $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all -cp $buildTools RelocateAsm $directClasses $directAsm 'minecraft/portable/direct/internal/asm'
+    if ($LASTEXITCODE -ne 0) { throw 'Legacy network ASM relocation failed.' }
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $directClasses $identity) -File -Filter '*Hooks*.class') {
+        Move-Item -LiteralPath $file.FullName -Destination $target
+    }
+    & $jar "-J-Djava.io.tmpdir=$toolTemporary" "-J-Duser.home=$toolProfile" --create --date=2026-01-01T00:00:00Z --file (Join-Path $directClasses 'portable-direct-hooks.jar') -C $directHooks .
+    if ($LASTEXITCODE -ne 0) { throw 'Legacy network hooks packaging failed.' }
+    & $jar "-J-Djava.io.tmpdir=$toolTemporary" "-J-Duser.home=$toolProfile" --create --date=2026-01-01T00:00:00Z --file (Join-Path $classes 'portable-direct-agent.jar') --manifest $directManifest -C $directClasses . -C $directAsm .
+    if ($LASTEXITCODE -ne 0) { throw 'Legacy network agent packaging failed.' }
     & $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all -cp $buildTools RelocateAsm $classes $asm 'minecraft/portable/notice/internal/asm'
     if ($LASTEXITCODE -ne 0) { throw "Notice ASM relocation failed with exit code $LASTEXITCODE." }
 

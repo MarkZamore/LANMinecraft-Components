@@ -101,6 +101,9 @@ foreach ($requiredFile in @(
     (Join-Path $commonRoot "PortableLanWorldPolicyHooks.java"),
     (Join-Path $commonRoot "PortableLanWorldPolicyTransformer.java"),
     (Join-Path $commonRoot "PortableSteamDiscoveryHooks.java"),
+    (Join-Path $commonRoot "PortableDirectListenerTransformer.java"),
+    (Join-Path $commonRoot "PortableDirectBridgeTransformer.java"),
+    (Join-Path $commonRoot "PortableDirectBridgeHooks.java"),
     (Join-Path $commonRoot "PortableSteamDiscoveryTransformer.java"),
     (Join-Path $commonRoot "PortableSteamLanEntryTransformer.java"),
     (Join-Path $commonRoot "PortableGuestMovementHooks.java"),
@@ -212,6 +215,7 @@ try {
         "PortableLanAutoPublishHooks",
         "PortableLanWorldPolicyHooks",
         "PortableSteamDiscoveryHooks",
+        "PortableDirectBridgeHooks",
         "PortablePerPlayerChunksHooks",
         "PortableGuestMovementHooks",
         "PortableXaeroWaypointHooks")

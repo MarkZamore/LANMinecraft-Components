@@ -32,6 +32,8 @@ $jarWriteTime = (Get-Item -LiteralPath $JarPath).LastWriteTimeUtc
 & (Join-Path $sourceRoot 'Build-NoticeOverlay.ps1') -OutputPath $JarPath
 if ((Get-Item -LiteralPath $JarPath).LastWriteTimeUtc -ne $jarWriteTime) { throw 'Unchanged agent was rebuilt.' }
 $hooksPath = Join-Path $scratch 'portable-notice-hooks.jar'
+$directPath = Join-Path $scratch 'portable-direct-agent.jar'
+$directHooks = Join-Path $scratch 'portable-direct-hooks.jar'
 function Assert-Java8Classes($archive) {
     foreach ($entry in $archive.Entries) {
         if (-not $entry.FullName.EndsWith('.class')) { continue }
@@ -55,6 +57,18 @@ try {
     $hooks = $archive.GetEntry('portable-notice-hooks.jar')
     if (-not $hooks) { throw 'Nested hooks missing.' }
     [IO.Compression.ZipFileExtensions]::ExtractToFile($hooks, $hooksPath, $true)
+    [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry('portable-direct-agent.jar'), $directPath, $true)
+} finally { $archive.Dispose() }
+$archive = [IO.Compression.ZipFile]::OpenRead($directPath)
+try {
+    Assert-Java8Classes $archive
+    if ($archive.GetEntry('org/objectweb/asm/ClassReader.class')) { throw 'Public ASM in direct agent.' }
+    [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry('portable-direct-hooks.jar'), $directHooks, $true)
+} finally { $archive.Dispose() }
+$archive = [IO.Compression.ZipFile]::OpenRead($directHooks)
+try {
+    Assert-Java8Classes $archive
+    if (@($archive.Entries | Where-Object { $_.FullName -like '*/asm/*' }).Count) { throw 'ASM in direct bootstrap hooks.' }
 } finally { $archive.Dispose() }
 $archive = [IO.Compression.ZipFile]::OpenRead($hooksPath)
 try {
@@ -68,6 +82,11 @@ try {
 if ([string]::IsNullOrWhiteSpace($env:JAVA_HOME)) { throw 'JAVA_HOME must point at a JDK for the bytecode audit.' }
 $javac = Join-Path $env:JAVA_HOME 'bin\javac.exe'
 $java = Join-Path $env:JAVA_HOME 'bin\java.exe'
+$probes = @(Get-ChildItem -LiteralPath (Join-Path $programRoot 'LegacyNetwork\tests') -Filter '*.java' -File | ForEach-Object FullName)
+& $javac "-J-Djava.io.tmpdir=$toolTemporary" "-J-Duser.home=$toolProfile" --release 8 -Xlint:-options -encoding UTF-8 -d $scratch @probes
+if ($LASTEXITCODE) { throw 'Legacy network contract fixture did not compile.' }
+& $java "-Djava.io.tmpdir=$toolTemporary" "-Duser.home=$toolProfile" -Xverify:all "-javaagent:$directPath" "-Dlanminecraft.route=Radmin VPN" -cp $scratch link.e4steam.steam.SteamLobbyManager
+if ($LASTEXITCODE) { throw 'Legacy network discovery contract failed.' }
 $libRoot = Join-Path $programRoot 'IdentityAdapters\Common\lib'
 $classPath = @($JarPath, $hooksPath,
     (Join-Path $libRoot 'asm-9.8.jar'),
