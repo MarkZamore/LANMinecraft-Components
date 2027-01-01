@@ -367,12 +367,20 @@ public final class PortableLanAutoPublishHooks {
         }
     }
 
-    /** The native local-port line; e4steam independently posts its ready message. */
+    /** The fallback for versions that don't use the native success factory or have no Steam host. */
     private static void sayItInChat(
         Object minecraft,
         ClassLoader loader,
         Class<?> componentType,
         int port) throws ReflectiveOperationException {
+        if (Boolean.getBoolean("minecraft.portable.identity.steamDiscoveryEnabled")) {
+            try {
+                if (Boolean.TRUE.equals(Class.forName("minecraft.portable.identity.PortableSteamDiscoveryHooks")
+                        .getMethod("managedOpening", ClassLoader.class, int.class).invoke(null, loader, port))) return;
+            } catch (ReflectiveOperationException | LinkageError unavailable) {
+                // Discovery is optional. Keep the native line without its host hook.
+            }
+        }
         Object message;
         if (hasAll("publishSuccessMethods")) {
             Class<?> publishCommandType = loadClass(loader, aliases("publishCommandClasses"));

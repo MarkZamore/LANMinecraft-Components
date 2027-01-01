@@ -72,6 +72,19 @@ public final class PortableDirectBridgeHooks {
         }
     }
 
+    /** Host chat only, after e4steam has confirmed publication. Never publish the adapter name. */
+    public static String openedMessage(ClassLoader loader) {
+        if (!active(loader)) return "§fМир открыт через §bSteam§r";
+        String name = System.getProperty("lanminecraft.route", "").trim();
+        // Reject addresses (including scoped IPv6), chat formatting and invisible controls.
+        boolean safe = name.length() <= 64 && name.matches("[\\p{L}\\p{M}\\p{Nd} ._()#+-]+")
+                && !name.matches(".*\\p{Nd}+\\.\\p{Nd}+\\.\\p{Nd}+\\.\\p{Nd}+.*")
+                && name.matches(".*\\p{L}.*");
+        String route = safe ? "через §a" + name : "по §aлокальной сети";
+        return "§fМир открыт " + route +
+                (Boolean.parseBoolean(System.getProperty("lanminecraft.allowSteam", "true")) ? "§f и §bSteam" : "") + "§r";
+    }
+
     private static boolean wantsDirect(long peer) {
         Selection s = selected.get();
         return s != null && s.host == peer && selected.compareAndSet(s, null) &&

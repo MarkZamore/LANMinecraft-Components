@@ -30,6 +30,33 @@ public final class PortableSteamDiscoveryHooks {
 
     private PortableSteamDiscoveryHooks() { }
 
+    private record NativeSuccess(WeakReference<Object> message, int port) {}
+    private static final ThreadLocal<NativeSuccess> SUCCESS = new ThreadLocal<>();
+
+    public static void rememberSuccess(Object message, int port) {
+        SUCCESS.set(new NativeSuccess(new WeakReference<>(message), port));
+    }
+
+    public static boolean duplicateSuccess(Object message) {
+        NativeSuccess success = SUCCESS.get();
+        if (success == null) return false;
+        SUCCESS.remove();
+        return message != null && success.message().get() == message &&
+                managedOpening(message.getClass().getClassLoader(), success.port());
+    }
+
+    /** Keep native chat if sharing was disabled, the mod is absent or the heading was not patched. */
+    public static boolean managedOpening(ClassLoader loader, int port) {
+        try {
+            Class<?> client = Class.forName("link.e4steam.E4steamClient", false, loader);
+            Object session = client.getField("session").get(null);
+            return session != null && session.getClass().getField("lanminecraftOpenedMessage").getBoolean(null) &&
+                    Integer.valueOf(port).equals(invoke(session, "localPort"));
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     public static void begin(Object screen) {
         synchronized (POLLS) {
             Poll existing = POLLS.get(screen);

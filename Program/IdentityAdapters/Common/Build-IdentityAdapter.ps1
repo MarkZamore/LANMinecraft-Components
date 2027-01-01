@@ -173,6 +173,16 @@ try {
         @javaFiles
     if ($LASTEXITCODE -ne 0) { throw "Identity adapter javac failed with exit code $LASTEXITCODE." }
 
+    # Exercise the actual transformed chat path before relocation. Fixtures remain outside the agent.
+    $messageTests = Join-Path $stageRoot "message-tests"
+    $messageSources = Get-ChildItem -LiteralPath (Join-Path $adaptersRoot 'BuildTools\OpenedMessage') -File -Filter '*.java' |
+        Sort-Object FullName | ForEach-Object FullName
+    $messageClasspath = (@($classes) + $asmJars) -join [System.IO.Path]::PathSeparator
+    & $javac --release 17 -encoding UTF-8 -cp $messageClasspath -d $messageTests @messageSources
+    if ($LASTEXITCODE -ne 0) { throw "Host chat test compilation failed." }
+    & $java -Xverify:all -cp ($messageTests + [System.IO.Path]::PathSeparator + $messageClasspath) OpenedMessageTest
+    if ($LASTEXITCODE -ne 0) { throw "Host chat checks failed." }
+
     New-Item -ItemType Directory -Path $asmClasses -Force | Out-Null
     foreach ($asmJar in $asmJars) {
         $archive = [System.IO.Compression.ZipFile]::OpenRead($asmJar)

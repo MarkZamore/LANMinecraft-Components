@@ -55,6 +55,8 @@ $directFiles = @(
     (Join-Path $directSource 'LegacyDirectAgent.java')
     (Join-Path $directSource 'LegacyDirectHooks.java')
     (Join-Path $directSource 'LegacyDirectTransformer.java')
+    (Join-Path $directSource 'LegacySharingHooks.java')
+    (Join-Path $directSource 'LegacySharingTransformer.java')
     (Join-Path $common 'PortableDirectBridgeHooks.java')
     (Join-Path $common 'PortableDirectBridgeTransformer.java')
     (Join-Path $common 'PortableTrafficTransformer.java')

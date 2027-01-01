@@ -3,6 +3,7 @@ package net.minecraft.server;
 public final class MinecraftServer {
     public void method_3044() throws InterruptedException { Thread.sleep(3); }
     public static void main(String[] args) throws Exception {
+        link.e4steam.retro.LegacyChatTest.run();
         MinecraftServer server = new MinecraftServer();
         java.lang.reflect.Method read = Class.forName("minecraft.portable.identity.PortableTickHooks").getMethod("snapshot");
         server.method_3044();
