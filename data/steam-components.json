@@ -1200,6 +1200,55 @@
       "upstreamDownloadUrl": "https://github.com/Kamilhik/e4steam/tree/bdcea00e30ca519fa8190c0c5c04785d42b31dbc",
       "upstreamReleaseUrl": "https://github.com/Kamilhik/e4steam/releases/tag/v0.3.4",
       "version": "0.3.4"
+    },
+    {
+      "authorFileName": "e4steam-fabric-mc26.4-26.4.1-v0.3.10.jar",
+      "authorSha256": "569d037548b06efd11fc67cd2d477fa5bdcff548172a4f98f147521cc57ea247",
+      "authorSizeBytes": 14856359,
+      "authorVersion": "0.3.10",
+      "deliveryTag": "fabric-26.4.1-native-ui-v2",
+      "derivation": {
+        "changedEntries": [
+          "e4steam.mixins.json",
+          "link/e4steam/lan/LanServerSettingsApplier.class",
+          "link/e4steam/mixin/IntegratedServerLanMixin.class",
+          "link/e4steam/mixin/PauseScreenMixin.class"
+        ],
+        "addedEntries": [
+          "META-INF/NOTICE-LANMinecraft-native-ui.txt"
+        ],
+        "unchangedOriginalEntries": 1234,
+        "allOtherEntriesByteIdentical": true,
+        "sourceBuiltClassSha256": {
+          "link/e4steam/lan/LanServerSettingsApplier.class": "e7169829aa89beb00d8cae33d9dca1a5e43f48d296c53a91673835586cda068e",
+          "link/e4steam/mixin/IntegratedServerLanMixin.class": "9a9bd31ca9e1e5320e974804832370a3a29f6ead700acb45ea5f226e638bbedf",
+          "link/e4steam/mixin/PauseScreenMixin.class": "5d882f3d03ce42f4ea1443a428ce9fcd7d457728981d002fa2186fb41e1c5961"
+        },
+        "sourceCommit": "9594b14e9a363f0e044d49de6c8b9e9ba304d647",
+        "type": "source-built-native-ui-and-lan-online-mode"
+      },
+      "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/fabric-26.4.1-native-ui-v2/e4steam-fabric-mc26.4-26.4.1-v0.3.10-lanmc-native-ui.2.jar",
+      "exclusiveMaximumMinecraftVersion": [
+        26,
+        4,
+        2
+      ],
+      "fileName": "e4steam-fabric-mc26.4-26.4.1-v0.3.10-lanmc-native-ui.2.jar",
+      "loaders": [
+        "Fabric"
+      ],
+      "metadataPath": "fabric.mod.json",
+      "minimumMinecraftVersion": [
+        26,
+        4,
+        1
+      ],
+      "profile": "native-lan-ui-v3",
+      "sha256": "fa52bcf25336abf8616741ee6e55114e299108531b07e6487c08a17a892b0536",
+      "sizeBytes": 14836375,
+      "upstreamDownloadUrl": "https://github.com/Kamilhik/e4steam/releases/download/v0.3.10/e4steam-fabric-mc26.4-26.4.1-v0.3.10.jar",
+      "upstreamReleaseUrl": "https://github.com/Kamilhik/e4steam/releases/tag/v0.3.10",
+      "version": "0.3.10"
     }
   ],
   "capabilities": [
@@ -2378,6 +2427,21 @@
       "exclusiveMaximumMinecraftVersion": [
         26,
         4
+      ]
+    },
+    {
+      "loaders": [
+        "Fabric"
+      ],
+      "minimumMinecraftVersion": [
+        26,
+        4,
+        1
+      ],
+      "exclusiveMaximumMinecraftVersion": [
+        26,
+        4,
+        2
       ]
     }
   ]

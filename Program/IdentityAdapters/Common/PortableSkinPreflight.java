@@ -233,9 +233,18 @@ public final class PortableSkinPreflight {
             .newInstance(textureUri, List.of(textureUri));
         Object profiles = endpointsType.getConstructor(Map.class).newInstance(Map.of("getTexture", endpoint));
         Object empty = endpointsType.getMethod("empty").invoke(null);
-        Object discovery = discoveryType.getConstructor(String.class, endpointsType, endpointsType,
-                endpointsType, endpointsType, endpointsType)
-            .newInstance("minecraft", empty, empty, empty, profiles, empty);
+        Object discovery;
+        try {
+            // Authlib 13 adds signaling after telemetry. Require the exact new
+            // signature and keep the texture fixture in the profiles slot.
+            discovery = discoveryType.getConstructor(String.class, endpointsType, endpointsType,
+                    endpointsType, endpointsType, endpointsType, endpointsType)
+                .newInstance("minecraft", empty, empty, empty, profiles, empty, empty);
+        } catch (NoSuchMethodException earlierAuthlib) {
+            discovery = discoveryType.getConstructor(String.class, endpointsType, endpointsType,
+                    endpointsType, endpointsType, endpointsType)
+                .newInstance("minecraft", empty, empty, empty, profiles, empty);
+        }
         Object response = responseType.getConstructor(String.class, String.class, discoveryType)
             .newInstance("production", "minecraft", discovery);
         Constructor<?> constructor = type.getDeclaredConstructor(Proxy.class, boolean.class, Supplier.class);
