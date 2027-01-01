@@ -1,72 +1,72 @@
 {
   "schemaVersion": 1,
   "componentApiVersion": 1,
-  "revision": "components-7",
-  "sourceCommit": "c00d1e5b38e9e327e2feb07839500f4c4a1734a8",
+  "revision": "components-8",
+  "sourceCommit": "8d5364f4e638a80861397129b1b29382eb785b6f",
   "minimumLauncherRelease": 1,
   "artifacts": [
     {
       "id": "identity-adapter",
       "fileName": "portable-identity-adapter.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-7/portable-identity-adapter.jar",
-      "sizeBytes": 353691,
-      "sha256": "8050d7441caec47c6e19bfcd5e171cce3d5e2633047c8b7a61850989c9612b0b"
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-8/portable-identity-adapter.jar",
+      "sizeBytes": 358229,
+      "sha256": "d137e8955b0835315e7da577aeffd47fe5ab9ff2fe2a7d2de96d6ff851e0d812"
     },
     {
       "id": "notice-overlay",
       "fileName": "launcher-notice-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-7/launcher-notice-agent.jar",
-      "sizeBytes": 431211,
-      "sha256": "22ab361d7a2b1cc9e5c65703a8a653b4c76346c20447b553f72868ffcf8c8ac5"
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-8/launcher-notice-agent.jar",
+      "sizeBytes": 438968,
+      "sha256": "5fa2bfc18a1cde276ee0f700091ef7c4d0aec7422d00f17863550f5ae53cd222"
     },
     {
       "id": "native-interop",
       "fileName": "launcher-native-interop-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-7/launcher-native-interop-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-8/launcher-native-interop-agent.jar",
       "sizeBytes": 2992,
       "sha256": "7f91fdd7cbf3475d59c41b2234f27baf92830ed0230af5dd4e5e160cc61083cd"
     },
     {
       "id": "legacy-forge-installer",
       "fileName": "LegacyForgeClientInstaller.class",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-7/LegacyForgeClientInstaller.class",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-8/LegacyForgeClientInstaller.class",
       "sizeBytes": 4360,
       "sha256": "bff19c22985b4a4bee4e40333b8d61506fb30e74e912a234b2c404a09a9c7f62"
     }
   ],
   "componentRules": [
     {
+      "minimumJavaMajorVersion": 17,
+      "minimumMinecraftVersion": "1.7",
+      "runtimeKind": "java",
       "componentIds": [
         "identity-adapter"
-      ],
-      "minimumJavaMajorVersion": 17,
-      "runtimeKind": "java",
-      "minimumMinecraftVersion": "1.7"
+      ]
     },
     {
+      "minimumJavaMajorVersion": 8,
+      "runtimeKind": "java",
       "componentIds": [
         "notice-overlay"
-      ],
-      "minimumJavaMajorVersion": 8,
-      "runtimeKind": "java"
+      ]
     },
     {
+      "minimumJavaMajorVersion": 8,
+      "exclusiveMaximumMinecraftVersion": "1.13",
+      "runtimeKind": "java",
       "componentIds": [
         "native-interop"
-      ],
-      "exclusiveMaximumMinecraftVersion": "1.13",
-      "minimumJavaMajorVersion": 8,
-      "runtimeKind": "java"
+      ]
     },
     {
       "loaders": [
         "forge"
       ],
       "exclusiveMaximumMinecraftVersion": "1.7.0",
+      "runtimeKind": "java",
       "componentIds": [
         "legacy-forge-installer"
-      ],
-      "runtimeKind": "java"
+      ]
     }
   ],
   "javaCatalog": {
@@ -2532,6 +2532,48 @@
         "sha256": "fa52bcf25336abf8616741ee6e55114e299108531b07e6487c08a17a892b0536",
         "cacheFileId": 1127355450408528576,
         "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/fabric-26.4.1-native-ui-v2/e4steam-fabric-mc26.4-26.4.1-v0.3.10-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-forge-mc1.17.1-1.18.1-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16334832,
+        "sha256": "80c97720a2ef7914f73493d3cc96b35a5f69853ebfaceed9c80c988c4671548c",
+        "cacheFileId": 580004968076867474,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-forge-mc1.17.1-1.18.1-v0.3.8-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-forge-mc1.18.2-1.20.2-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16332684,
+        "sha256": "f1bb1a5a60e89b4c1574c1d0d2f4eff95ef498c64794e60a4ec592c2cf3237e6",
+        "cacheFileId": 1088659059953797557,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-forge-mc1.18.2-1.20.2-v0.3.8-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-neoforge-mc1.20.2-26.3-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16330867,
+        "sha256": "4a27d501c79a3dabebfc360d0dec813b240ca1caacbbd66875491b9735bdeb94",
+        "cacheFileId": 333967105407427547,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-neoforge-mc1.20.2-26.3-v0.3.8-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-fabric-quilt-mc1.17-1.18.2-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16329572,
+        "sha256": "ddcfa32872616829cb462e482df95883a16a7d8a6652bc08939a29ef7fc3b5b9",
+        "cacheFileId": 998948312292136579,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-fabric-quilt-mc1.17-1.18.2-v0.3.8-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-fabric-quilt-mc1.19-1.21.11-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16327147,
+        "sha256": "3cb9de0cbea4a06b608fa5b068e6e22d8748ba182323ad6dcbdd6edab99f0e1a",
+        "cacheFileId": 273485791205411335,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-fabric-quilt-mc1.19-1.21.11-v0.3.8-lanmc-native-ui.2.jar"
+      },
+      {
+        "fileName": "e4steam-fabric-quilt-mc26.1-26.3-v0.3.8-lanmc-native-ui.2.jar",
+        "sizeBytes": 16328124,
+        "sha256": "8c0d04d0dee14de57a5375455a3f4fe21c98a7d5386f93fc64078d663fdc79f9",
+        "cacheFileId": 630732977196635359,
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/native-lan-ui-038/e4steam-fabric-quilt-mc26.1-26.3-v0.3.8-lanmc-native-ui.2.jar"
       }
     ],
     "coverage": [
