@@ -1,72 +1,72 @@
 {
   "schemaVersion": 1,
   "componentApiVersion": 1,
-  "revision": "components-5",
-  "sourceCommit": "fca6159025c6f2c77131f5b01c400d369609d74c",
+  "revision": "components-6",
+  "sourceCommit": "e80272c153d816815e3bce49c96d85fe7c0168a8",
   "minimumLauncherRelease": 1,
   "artifacts": [
     {
       "id": "identity-adapter",
       "fileName": "portable-identity-adapter.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/portable-identity-adapter.jar",
-      "sizeBytes": 353555,
-      "sha256": "a3e75cab28bb5cfd9eec29580dcbeb6e9086732fca4d2a148f55da8eb4abe052"
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-6/portable-identity-adapter.jar",
+      "sizeBytes": 353691,
+      "sha256": "8050d7441caec47c6e19bfcd5e171cce3d5e2633047c8b7a61850989c9612b0b"
     },
     {
       "id": "notice-overlay",
       "fileName": "launcher-notice-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/launcher-notice-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-6/launcher-notice-agent.jar",
       "sizeBytes": 431211,
       "sha256": "22ab361d7a2b1cc9e5c65703a8a653b4c76346c20447b553f72868ffcf8c8ac5"
     },
     {
       "id": "native-interop",
       "fileName": "launcher-native-interop-agent.jar",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/launcher-native-interop-agent.jar",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-6/launcher-native-interop-agent.jar",
       "sizeBytes": 2992,
       "sha256": "7f91fdd7cbf3475d59c41b2234f27baf92830ed0230af5dd4e5e160cc61083cd"
     },
     {
       "id": "legacy-forge-installer",
       "fileName": "LegacyForgeClientInstaller.class",
-      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-5/LegacyForgeClientInstaller.class",
+      "url": "https://github.com/MarkZamore/LANMinecraft-Components/releases/download/components-6/LegacyForgeClientInstaller.class",
       "sizeBytes": 4360,
       "sha256": "bff19c22985b4a4bee4e40333b8d61506fb30e74e912a234b2c404a09a9c7f62"
     }
   ],
   "componentRules": [
     {
-      "runtimeKind": "java",
-      "minimumMinecraftVersion": "1.7",
-      "minimumJavaMajorVersion": 17,
       "componentIds": [
         "identity-adapter"
-      ]
+      ],
+      "runtimeKind": "java",
+      "minimumMinecraftVersion": "1.7",
+      "minimumJavaMajorVersion": 17
     },
     {
-      "runtimeKind": "java",
-      "minimumJavaMajorVersion": 8,
       "componentIds": [
         "notice-overlay"
-      ]
+      ],
+      "runtimeKind": "java",
+      "minimumJavaMajorVersion": 8
     },
     {
-      "runtimeKind": "java",
       "componentIds": [
         "native-interop"
       ],
-      "minimumJavaMajorVersion": 8,
-      "exclusiveMaximumMinecraftVersion": "1.13"
+      "runtimeKind": "java",
+      "exclusiveMaximumMinecraftVersion": "1.13",
+      "minimumJavaMajorVersion": 8
     },
     {
+      "componentIds": [
+        "legacy-forge-installer"
+      ],
       "runtimeKind": "java",
       "loaders": [
         "forge"
       ],
-      "exclusiveMaximumMinecraftVersion": "1.7.0",
-      "componentIds": [
-        "legacy-forge-installer"
-      ]
+      "exclusiveMaximumMinecraftVersion": "1.7.0"
     }
   ],
   "javaCatalog": {
@@ -1451,6 +1451,55 @@
         "upstreamDownloadUrl": "https://github.com/Kamilhik/e4steam/tree/bdcea00e30ca519fa8190c0c5c04785d42b31dbc",
         "upstreamReleaseUrl": "https://github.com/Kamilhik/e4steam/releases/tag/v0.3.4",
         "version": "0.3.4"
+      },
+      {
+        "authorFileName": "e4steam-fabric-mc26.4-26.4.1-v0.3.10.jar",
+        "authorSha256": "569d037548b06efd11fc67cd2d477fa5bdcff548172a4f98f147521cc57ea247",
+        "authorSizeBytes": 14856359,
+        "authorVersion": "0.3.10",
+        "deliveryTag": "fabric-26.4.1-native-ui-v2",
+        "derivation": {
+          "changedEntries": [
+            "e4steam.mixins.json",
+            "link/e4steam/lan/LanServerSettingsApplier.class",
+            "link/e4steam/mixin/IntegratedServerLanMixin.class",
+            "link/e4steam/mixin/PauseScreenMixin.class"
+          ],
+          "addedEntries": [
+            "META-INF/NOTICE-LANMinecraft-native-ui.txt"
+          ],
+          "unchangedOriginalEntries": 1234,
+          "allOtherEntriesByteIdentical": true,
+          "sourceBuiltClassSha256": {
+            "link/e4steam/lan/LanServerSettingsApplier.class": "e7169829aa89beb00d8cae33d9dca1a5e43f48d296c53a91673835586cda068e",
+            "link/e4steam/mixin/IntegratedServerLanMixin.class": "9a9bd31ca9e1e5320e974804832370a3a29f6ead700acb45ea5f226e638bbedf",
+            "link/e4steam/mixin/PauseScreenMixin.class": "5d882f3d03ce42f4ea1443a428ce9fcd7d457728981d002fa2186fb41e1c5961"
+          },
+          "sourceCommit": "9594b14e9a363f0e044d49de6c8b9e9ba304d647",
+          "type": "source-built-native-ui-and-lan-online-mode"
+        },
+        "downloadUrl": "https://github.com/MarkZamore/e4steam/releases/download/fabric-26.4.1-native-ui-v2/e4steam-fabric-mc26.4-26.4.1-v0.3.10-lanmc-native-ui.2.jar",
+        "exclusiveMaximumMinecraftVersion": [
+          26,
+          4,
+          2
+        ],
+        "fileName": "e4steam-fabric-mc26.4-26.4.1-v0.3.10-lanmc-native-ui.2.jar",
+        "loaders": [
+          "Fabric"
+        ],
+        "metadataPath": "fabric.mod.json",
+        "minimumMinecraftVersion": [
+          26,
+          4,
+          1
+        ],
+        "profile": "native-lan-ui-v3",
+        "sha256": "fa52bcf25336abf8616741ee6e55114e299108531b07e6487c08a17a892b0536",
+        "sizeBytes": 14836375,
+        "upstreamDownloadUrl": "https://github.com/Kamilhik/e4steam/releases/download/v0.3.10/e4steam-fabric-mc26.4-26.4.1-v0.3.10.jar",
+        "upstreamReleaseUrl": "https://github.com/Kamilhik/e4steam/releases/tag/v0.3.10",
+        "version": "0.3.10"
       }
     ],
     "capabilities": [
@@ -2699,6 +2748,21 @@
         "exclusiveMaximumMinecraftVersion": [
           26,
           4
+        ]
+      },
+      {
+        "loaders": [
+          "Fabric"
+        ],
+        "minimumMinecraftVersion": [
+          26,
+          4,
+          1
+        ],
+        "exclusiveMaximumMinecraftVersion": [
+          26,
+          4,
+          2
         ]
       }
     ]
