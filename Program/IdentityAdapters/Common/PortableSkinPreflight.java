@@ -247,9 +247,16 @@ public final class PortableSkinPreflight {
         }
         Object response = responseType.getConstructor(String.class, String.class, discoveryType)
             .newInstance("production", "minecraft", discovery);
-        Constructor<?> constructor = type.getDeclaredConstructor(Proxy.class, boolean.class, Supplier.class);
-        constructor.setAccessible(true);
-        return constructor.newInstance(Proxy.NO_PROXY, false, (Supplier<Object>) () -> response);
+        Supplier<Object> fixture = () -> response;
+        try {
+            Constructor<?> constructor = type.getDeclaredConstructor(Proxy.class, boolean.class, Supplier.class, String.class);
+            constructor.setAccessible(true);
+            return constructor.newInstance(Proxy.NO_PROXY, false, fixture, "26.4.1");
+        } catch (NoSuchMethodException earlierAuthlib) {
+            Constructor<?> constructor = type.getDeclaredConstructor(Proxy.class, boolean.class, Supplier.class);
+            constructor.setAccessible(true);
+            return constructor.newInstance(Proxy.NO_PROXY, false, fixture);
+        }
     }
 
     private static final class DomainCheck {
